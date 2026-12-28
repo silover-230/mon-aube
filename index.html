@@ -94,7 +94,7 @@ section h3{font:700 18px Quicksand,Nunito,sans-serif;margin:22px 0 10px}
 #fin b{display:block;font:600 19px Quicksand,Nunito,sans-serif}
 #barre{position:fixed;z-index:5;left:0;right:0;bottom:0;padding:14px;display:flex;justify-content:center;gap:12px;pointer-events:none}
 #barre button{pointer-events:auto;min-height:62px;font-size:20px;background:linear-gradient(160deg,#ffffff59,#ffffff14 50%),#6b3b62cc;backdrop-filter:blur(18px) saturate(170%);-webkit-backdrop-filter:blur(18px) saturate(170%);box-shadow:inset 0 2px 2px #ffffff9e,inset 2px 0 2px #ffffff40,inset 0 -2px 2px #ffffff4d,inset 0 -26px 40px #ffffff12,0 14px 34px #2b172659}
-#barre #essai{flex:none}#barre #dodo{background:var(--plein);color:var(--dark);font-weight:600;flex:0 1 380px}
+#barre #essai,#barre #carnet{flex:none}#barre #dodo{background:var(--plein);color:var(--dark);font-weight:600;flex:0 1 380px}
 </style>
 <main>
   <section id="lum">
@@ -129,7 +129,7 @@ section h3{font:700 18px Quicksand,Nunito,sans-serif;margin:22px 0 10px}
     </ul>
   </section>
 </main>
-<div id="barre"><button id="essai">Essai 30 s</button><button id="dodo">Bonne nuit</button></div>
+<div id="barre"><button id="carnet" hidden>Mon carnet</button><button id="essai">Essai 30 s</button><button id="dodo">Bonne nuit</button></div>
 
 <style>
 #nuit{position:fixed;inset:0;z-index:50;background:#000;touch-action:manipulation;user-select:none;-webkit-user-select:none}
@@ -297,6 +297,9 @@ function maj(){
 $('glisse').oninput=maj;
 
 /* ---------- la nuit ---------- */
+/* ouvert dans « Mon carnet » : on le prévient quand la nuit commence et quand on se lève */
+const dire=m=>{if(parent!==window)parent.postMessage({aube:m},location.origin)};
+if(parent!==window){$('carnet').hidden=false;$('carnet').onclick=()=>{ecoute={};reglerSons(0);dire('retour')}}
 let N1=null,verrou=null,uiFin=0,confirme=0,derCloche=0;
 const VEILLE="Réglages > Luminosité et affichage > Verrouillage auto > Jamais";
 async function garder(){
@@ -310,14 +313,14 @@ function coucher(essai,reprise){
   N1={cible,debut:reprise?reprise.debut:essai?now:cible-S.duree*6e4,essai,snooze:reprise?.snooze||0,verrouKO:false};
   if(!essai){S.arme={cible,debut:N1.debut,snooze:N1.snooze};save()}
   ecoute={};derCloche=0;confirme=0;$('nuit').hidden=false;document.body.style.overflow='hidden';
-  uiFin=now+(essai?3500:14000);garder();
+  uiFin=now+(essai?3500:14000);garder();dire('nuit');
   if(!reprise){audio();decoder().catch(()=>{});const f=$('nuit').requestFullscreen||$('nuit').webkitRequestFullscreen;try{const r=f&&f.call($('nuit'));if(r&&r.catch)r.catch(()=>{})}catch(e){}}
   battre();
 }
 function lever(){
-  N1=null;S.arme=null;save();if(verrou){verrou.release().catch(()=>{});verrou=null}
+  const matin=N1&&!N1.essai&&Date.now()>=N1.cible;N1=null;S.arme=null;save();if(verrou){verrou.release().catch(()=>{});verrou=null}
   reglerSons(0);$('nuit').hidden=true;document.body.style.overflow='';
-  if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});maj();
+  if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});maj();dire(matin?'matin':'jour');
 }
 $('dodo').onclick=()=>coucher(false);$('essai').onclick=()=>coucher(true);
 $('nuit').addEventListener('click',e=>{audio();decoder().catch(()=>{});garder();if(!e.target.closest('button')){uiFin=Date.now()+8000;battre()}});
@@ -354,6 +357,7 @@ dessinerCiels();dessinerSons();maj();
 lire().then(v=>{if(v&&!persoData){persoData=v;nomPerso()}}).catch(()=>{});
 if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 if(S.arme){if(Date.now()-S.arme.cible<2*36e5)coucher(false,S.arme);else{S.arme=null;save()}}
+dire('pret');
 window.__aube={etat:()=>({N1,A,verrou})};
 }
 </script>
