@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Mon aube</title>
+<meta name="claude:search" content="Simulateur d'aube pour tablette : l'écran reste noir la nuit puis s'éclaire doucement avant l'heure du réveil. On choisit l'heure, la durée, les couleurs du ciel et des sons (oiseaux, vagues, pluie, musique douce, fichier perso). Paysage de collines au lever du soleil, panneaux en verre coloré pêche, rose et prune, petites étoiles, formes arrondies. Aussi appelé réveil lumineux, wake-up light, sunrise alarm.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<meta name="theme-color" content="#56394c">
+<meta name="apple-mobile-web-app-title" content="Mon aube">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#40273a;--ink:#fff4ec;--soft:#fbdccf;--peach:#eca37a;--dark:#40273a;--etoile:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23fff1e4' stroke='%2340273a' stroke-width='.8' d='M12 1.8c.9 0 1.5.6 1.9 1.4l2 4.2 4.6.6c1.9.3 2.6 2.3 1.2 3.7l-3.3 3.2.8 4.6c.3 1.9-1.5 3.1-3.1 2.2L12 19.5l-4.1 2.2c-1.6.9-3.4-.3-3.1-2.2l.8-4.6-3.3-3.2C.9 10.300 1.600 8.300 3.500 8l4.600-.6 2-4.200c.4-.8 1-1.400 1.900-1.400Z'/%3E%3C/svg%3E");
+--verre:linear-gradient(160deg,#ffffff52,#ffffff14 45%,#ffffff24);--plein:linear-gradient(170deg,#ffd9bd,#eca37a 40%,#ef8f67);
+--bord:inset 0 1.5px 1px #ffffffa6,inset 0 -1px 1px #ffffff40,inset 0 -8px 14px #ffffff12,0 4px 12px #2b172640}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{background:#56394c}body{margin:0}
+body{color:var(--ink);font:600 17px/1.5 Quicksand,Nunito,system-ui,sans-serif;overflow-x:clip;padding-bottom:120px}
+h1,h2,button,.big{font-family:Quicksand,Nunito,system-ui,sans-serif}
+h2{font-size:26px;font-weight:600;line-height:1.1;margin:0 0 16px}
+button{font-size:18px;font-weight:700;color:inherit;border:0;border-radius:999px;min-height:48px;padding:10px 20px;background:var(--verre);box-shadow:var(--bord);cursor:pointer;touch-action:manipulation}
+button[aria-pressed=true]{background:var(--plein);color:var(--dark)}
+:focus-visible{outline:3px solid #fff;outline-offset:3px}
+input[type=range]{width:100%;height:44px;margin:0;background:none;-webkit-appearance:none;appearance:none;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:16px;border-radius:9px;background:linear-gradient(90deg,#8d5578,#c06d88,#ef8f67);box-shadow:inset 0 2px 3px #40273a66,inset 0 -1px 1px #ffffff80}
+input[type=range]::-moz-range-track{height:16px;border-radius:9px;background:linear-gradient(90deg,#8d5578,#c06d88,#ef8f67)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:40px;height:40px;margin-top:-12px;background:var(--etoile) center/contain no-repeat}
+input[type=range]::-moz-range-thumb{width:40px;height:40px;border:0;background:var(--etoile) center/contain no-repeat}
+.et{position:absolute;pointer-events:none;fill:#ffe3cc}
+@keyframes scin{50%{opacity:.35}}
+.et.s{animation:scin 5s ease-in-out infinite}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#fond{position:fixed;inset:0;z-index:-1;overflow:hidden;background:radial-gradient(circle at 8% 38%,#c06d88 0,#0000 38%),radial-gradient(circle at 96% 30%,#ef8f67 0,#0000 34%),radial-gradient(circle at 78% 82%,#8d5578 0,#0000 46%),radial-gradient(circle at 18% 98%,#ef8f67 0,#0000 36%),#56394c}
+#hero .top{padding-top:calc(28px + env(safe-area-inset-top))!important}#barre{padding-bottom:calc(14px + env(safe-area-inset-bottom))!important}
+</style>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="e5" viewBox="0 0 24 24"><path d="M12 1.8c.9 0 1.5.6 1.9 1.4l2 4.2 4.6.6c1.9.3 2.6 2.3 1.2 3.7l-3.3 3.2.8 4.6c.3 1.9-1.5 3.1-3.1 2.2L12 19.5l-4.1 2.2c-1.6.9-3.4-.3-3.1-2.2l.8-4.6-3.3-3.2C.9 10.300 1.600 8.300 3.500 8l4.600-.6 2-4.200c.4-.8 1-1.400 1.900-1.400Z"/></symbol><symbol id="e4" viewBox="0 0 24 24"><path d="M12 0c1 7.5 4.5 11 12 12-7.5 1-11 4.5-12 12-1-7.5-4.5-11-12-12 7.5-1 11-4.5 12-12Z"/></symbol></svg>
+<div id="fond" aria-hidden="true"><svg class="et " aria-hidden="true" width="22" height="22" style="left:1%;top:12%;opacity:0.8"><use href="#e4"/></svg><svg class="et " aria-hidden="true" width="18" height="18" style="left:97%;top:22%;opacity:0.8"><use href="#e5"/></svg><svg class="et " aria-hidden="true" width="16" height="16" style="left:49%;top:47%;opacity:0.9"><use href="#e4"/></svg><svg class="et " aria-hidden="true" width="22" height="22" style="left:0.6%;top:64%;opacity:0.7"><use href="#e5"/></svg><svg class="et " aria-hidden="true" width="26" height="26" style="left:96.5%;top:70%;opacity:0.8"><use href="#e4"/></svg><svg class="et " aria-hidden="true" width="16" height="16" style="left:50%;top:88%;opacity:0.8"><use href="#e5"/></svg><svg class="et " aria-hidden="true" width="14" height="14" style="left:30%;top:95%;opacity:0.8"><use href="#e4"/></svg></div>
+<style>
+.scene{position:absolute;inset:0;overflow:hidden}
+.scene svg{position:absolute;inset:0;width:100%;height:100%}
+#hero{position:relative;min-height:min(62vh,600px);display:flex;flex-direction:column;justify-content:space-between;border-radius:0 0 44px 44px;overflow:hidden;background:#d9705f}
+#hero>div:not(.scene){position:relative;padding:28px max(5vw,18px)}
+#hero h1{font-size:clamp(26px,4vw,36px);font-weight:600;margin:0;line-height:1.1}
+#hero .top{background:linear-gradient(#40273ad9,#40273a00);padding-bottom:50px!important}
+#heure{font:600 clamp(60px,14vw,130px)/1 Quicksand,Nunito,sans-serif;color:#fff;background:none;border:0;padding:0;margin:4px 0;width:auto;max-width:100%;text-shadow:0 3px 0 #40273a88}
+#heure::-webkit-calendar-picker-indicator{display:none}
+#resume{margin:6px 0 0;font-size:18px;font-weight:700}
+#hero .scrub{background:linear-gradient(150deg,#ffffff40,#ffffff08 40%),#5a3049a6;border-radius:32px;backdrop-filter:blur(18px) saturate(170%);-webkit-backdrop-filter:blur(18px) saturate(170%);box-shadow:inset 0 2px 2px #ffffff9e,inset 2px 0 2px #ffffff40,inset 0 -2px 2px #ffffff4d,inset 0 -26px 40px #ffffff12,0 14px 34px #2b172659;margin:0 max(3vw,12px) 18px;padding:12px 22px!important}
+.scrub label{display:flex;justify-content:space-between;font-weight:700}
+</style>
+<header id="hero">
+  <div class="scene" id="mini"></div>
+  <div class="top">
+    <svg class="et s" aria-hidden="true" width="34" height="34" style="right:7%;top:34px"><use href="#e4"/></svg><svg class="et " aria-hidden="true" width="24" height="24" style="right:16%;top:84px;transform:rotate(12deg)"><use href="#e5"/></svg><svg class="et " aria-hidden="true" width="18" height="18" style="right:5%;top:120px"><use href="#e4"/></svg>
+    <h1>Mon soleil se lève à</h1>
+    <input type="time" id="heure" aria-label="Heure du réveil" required>
+    <div class="row"><button id="moins">− 15 min</button><button id="plus">+ 15 min</button></div>
+    <p id="resume"></p>
+  </div>
+  <div class="scrub">
+    <label for="glisse"><span>Fais glisser pour voir ton aube</span><span id="glisseTxt"></span></label>
+    <input type="range" id="glisse" min="0" max="100" value="58">
+  </div>
+</header>
+
+<style>
+main{max-width:1240px;margin:auto;padding:22px max(3vw,14px);display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr))}
+section{position:relative;border-radius:40px;padding:28px 24px;backdrop-filter:blur(18px) saturate(170%);-webkit-backdrop-filter:blur(18px) saturate(170%);box-shadow:inset 0 2px 2px #ffffff9e,inset 2px 0 2px #ffffff40,inset 0 -2px 2px #ffffff4d,inset 0 -26px 40px #ffffff12,0 14px 34px #2b172659}
+#lum{background:linear-gradient(150deg,#ffffff3d,#ffffff08 32%,#ffffff00 70%,#ffffff1f),#8a3f5ca6}#son{background:linear-gradient(150deg,#ffffff3d,#ffffff08 32%,#ffffff00 70%,#ffffff1f),#6b3b62a6}#fin{background:linear-gradient(150deg,#ffffff3d,#ffffff08 32%,#ffffff00 70%,#ffffff1f),#91483f99;grid-column:1/-1}
+section h3{font:700 18px Quicksand,Nunito,sans-serif;margin:22px 0 10px}
+.ciel{padding:8px 18px 8px 8px;display:flex;align-items:center;gap:10px}
+.ciel i{width:38px;height:38px;border-radius:50%;flex:none}
+#couleur{width:64px;height:48px;border:0;border-radius:24px;background:none;padding:0}
+.son{display:grid;grid-template-columns:minmax(150px,1fr) minmax(0,1fr);gap:14px;align-items:center;margin-bottom:10px}
+.son button{text-align:left}
+.son input:disabled{opacity:.3}
+#fichier{position:absolute;opacity:0;width:1px;height:1px}
+.pick{display:inline-flex;align-items:center;min-height:48px;padding:10px 20px;border-radius:99px;background:var(--verre);box-shadow:var(--bord);font:700 18px Quicksand,Nunito,sans-serif;cursor:pointer}
+#fichier:focus-visible+.pick{outline:3px solid #fff}
+.note{color:var(--soft);font-size:15px;margin:10px 0 0}
+#fin ul{margin:0;padding:0;list-style:none;display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr))}
+#fin li{background:#40273a59;box-shadow:inset 0 1px 1px #ffffff66;border-radius:26px;padding:16px 20px}
+#fin b{display:block;font:600 19px Quicksand,Nunito,sans-serif}
+#barre{position:fixed;z-index:5;left:0;right:0;bottom:0;padding:14px;display:flex;justify-content:center;gap:12px;pointer-events:none}
+#barre button{pointer-events:auto;min-height:62px;font-size:20px;background:linear-gradient(160deg,#ffffff59,#ffffff14 50%),#6b3b62cc;backdrop-filter:blur(18px) saturate(170%);-webkit-backdrop-filter:blur(18px) saturate(170%);box-shadow:inset 0 2px 2px #ffffff9e,inset 2px 0 2px #ffffff40,inset 0 -2px 2px #ffffff4d,inset 0 -26px 40px #ffffff12,0 14px 34px #2b172659}
+#barre #essai{flex:none}#barre #dodo{background:var(--plein);color:var(--dark);font-weight:600;flex:0 1 380px}
+</style>
+<main>
+  <section id="lum">
+    <h2>La lumière</h2><svg class="et " aria-hidden="true" width="46" height="46" style="right:26px;top:18px;transform:rotate(14deg)"><use href="#e5"/></svg><svg class="et s" aria-hidden="true" width="20" height="20" style="right:80px;top:20px"><use href="#e4"/></svg>
+    <h3 style="margin-top:0">Couleur du ciel</h3>
+    <div class="row" id="ciels"></div>
+    <h3>Durée du lever de soleil</h3>
+    <div class="row" id="durees"></div>
+    <h3><label for="force">Luminosité à la fin : <span id="forceTxt"></span></label></h3>
+    <input type="range" id="force" min="30" max="100" step="5">
+    <h3>À l'écran</h3>
+    <div class="row" id="vues"></div>
+    <div class="row" style="margin-top:10px"><button id="horloge">Heure visible la nuit</button></div>
+  </section>
+  <section id="son">
+    <h2>Les sons</h2><svg class="et " aria-hidden="true" width="42" height="42" style="right:28px;top:18px"><use href="#e4"/></svg><svg class="et s" aria-hidden="true" width="20" height="20" style="right:78px;top:40px;transform:rotate(-12deg)"><use href="#e5"/></svg>
+    <div id="sons"></div>
+    <div class="row"><input type="file" id="fichier" accept="audio/*,.mp3,.wav,.m4a"><label class="pick" for="fichier" id="fichierTxt">Ajouter ma musique</label></div>
+    <p class="note" id="fichierNote">Un fichier audio de 15 Mo maximum. Il reste sur cette tablette.</p>
+    <h3>Les sons commencent</h3>
+    <div class="row" id="debuts"></div>
+    <h3>À l'heure pile</h3>
+    <div class="row"><button id="carillon">Carillon doux</button></div>
+  </section>
+  <section id="fin">
+    <h2>Avant de dormir</h2><svg class="et " aria-hidden="true" width="38" height="38" style="right:30px;top:16px;transform:rotate(-10deg)"><use href="#e5"/></svg><svg class="et s" aria-hidden="true" width="22" height="22" style="right:78px;top:20px"><use href="#e4"/></svg><svg class="et " aria-hidden="true" width="15" height="15" style="right:112px;top:38px"><use href="#e5"/></svg>
+    <ul>
+      <li><b>Branche la tablette</b>Pose-la debout, à l'air libre, jamais sous la couette ou l'oreiller : elle chauffe.</li>
+      <li><b>Luminosité et volume</b>Mets la luminosité à fond et règle le volume. Un site ne peut pas le faire à ta place.</li>
+      <li><b>Appuie sur « Bonne nuit »</b>L'écran devient noir. Ne verrouille pas la tablette et reste sur cette page.</li>
+      <li><b>Garde un réveil de secours</b>Mets une alarme normale quelques minutes après, au moins les premiers jours.</li>
+    </ul>
+  </section>
+</main>
+<div id="barre"><button id="essai">Essai 30 s</button><button id="dodo">Bonne nuit</button></div>
+
+<style>
+#nuit{position:fixed;inset:0;z-index:50;background:#000;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+#nuit .c{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:18px;padding:24px;pointer-events:none}
+#hNuit{font-size:clamp(70px,16vw,170px);font-weight:600;line-height:1;transition:opacity 1.5s}
+#ui{display:flex;flex-direction:column;align-items:center;gap:16px;opacity:0;visibility:hidden;transition:opacity .4s}
+#ui.on{opacity:1;visibility:visible;pointer-events:auto}
+#ui p{margin:0;max-width:34em;background:#40273ae6;box-shadow:inset 0 1px 1px #ffffff59;color:var(--ink);border-radius:26px;padding:14px 22px}
+#ui .row{justify-content:center}
+#ui button{background:linear-gradient(160deg,#ffffff4d,#ffffff0d 50%),#6b3b62;box-shadow:var(--bord);color:#fff4ec;min-height:66px;font-size:21px;padding:12px 30px}
+#ui #stop{background:var(--plein);color:var(--dark);font-weight:600}
+</style>
+<div id="nuit" hidden role="dialog" aria-label="Mode nuit">
+  <div class="scene" id="grand"></div>
+  <div class="c"><div class="big" id="hNuit"></div>
+    <div id="ui"><p id="etat" role="status"></p><div class="row"><button id="snooze">Encore 9 min</button><button id="stop"></button></div></div>
+  </div>
+</div>
+
+<script>
+{
+const $=i=>document.getElementById(i),KEY='mon-aube-1';
+const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
+const hm=d=>String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
+const DEF={heure:'07:00',duree:30,ciel:'aube',perso:'#ff6f91',force:100,vue:'paysage',sons:{oiseaux:.7},debut:.5,carillon:true,horloge:true,arme:null};
+let S={...DEF};
+try{S={...DEF,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch(e){}
+if(!S.v2){S.v2=1;S.ciel='aube'}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+
+/* ---------- couleurs ---------- */
+const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+const mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t),sc=(a,k)=>a.map(v=>v*k);
+const css=a=>'rgb('+a.map(v=>Math.round(clamp(v,0,255))).join()+')';
+const ramp=(p,k)=>{for(let i=1;i<k.length;i++)if(p<=k[i][0]){const u=(p-k[i-1][0])/(k[i][0]-k[i-1][0]);return mix(k[i-1][1],k[i][1],u)}return k[k.length-1][1]};
+const N=[0,0,0],W=[255,255,255];
+const CIELS={aube:['Crépuscule','#8d5578','#ef8f67','#ffeada'],soleil:['Soleil','#7a1f3d','#ff8a3d','#fff1c9'],peche:['Pêche','#6b1f5c','#ff7f9e','#ffe6dc'],lavande:['Lavande','#2c2a7a','#b78bff','#efe6ff'],lagon:['Lagon','#063f5c','#35c6c9','#e2fff8'],perso:['Ma couleur']};
+const tri=()=>{if(S.ciel==='perso'){const c=rgb(S.perso);return[sc(c,.38),c,mix(c,W,.8)]}return(CIELS[S.ciel]||CIELS.aube).slice(1).map(rgb)};
+
+function scene(el){
+  const id=el.id;let st='';
+  for(let i=0;i<46;i++)st+=`<circle cx="${(i*379)%1000}" cy="${(i*i*37)%330}" r="${1+i%3*.6}"/>`;
+  for(const[x,y,k]of[[120,90,1.1],[300,50,.7],[470,130,.9],[690,60,1.2],[880,120,.8],[560,210,.6],[210,220,.7]])st+=`<use href="#${k>.8?'e5':'e4'}" x="${x}" y="${y}" width="${26*k}" height="${26*k}"/>`;
+  const arbre=(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})"><rect x="-3" y="-6" width="6" height="26" rx="3"/><ellipse cx="0" cy="-26" rx="19" ry="28"/></g>`;
+  el.innerHTML=`<svg viewBox="0 0 1000 600" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><radialGradient id="g${id}"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset=".35" stop-color="#fff" stop-opacity=".4"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>
+  <g class="st" fill="#fff">${st}</g><g class="so"><circle r="330" fill="url(#g${id})"/><circle class="di" r="62"/></g>
+  <g class="col"><path d="M0 440C130 370 240 390 360 425S610 350 760 385 930 420 1000 380V600H0Z"/>
+  <path d="M0 490C150 430 300 500 460 480S760 420 1000 475V600H0Z"/>
+  <g><path d="M0 560C200 490 380 545 560 545S860 510 1000 540V600H0Z"/>${arbre(130,522,1.2)}${arbre(172,524,.85)}${arbre(815,520,1.35)}${arbre(868,522,.9)}${arbre(775,526,.75)}</g></g></svg>`;
+  const q=s=>el.querySelector(s);
+  return{el,st:q('.st'),so:q('.so'),di:q('.di'),col:q('.col'),h:[...q('.col').children]};
+}
+function peindre(s,p){
+  const[a,b,c]=tri(),f=S.force/100;
+  const haut=sc(ramp(p,[[0,N],[.25,sc(a,.15)],[.55,sc(a,.75)],[.8,mix(a,b,.75)],[1,mix(b,c,.8)]]),f);
+  const bas=sc(ramp(p,[[0,N],[.12,sc(a,.22)],[.4,mix(sc(a,.8),b,.4)],[.7,b],[1,c]]),f);
+  s.el.style.background=`linear-gradient(${css(haut)},${css(bas)} 78%)`;
+  s.st.style.opacity=clamp((p-.02)*12)*clamp((.5-p)*4)*.7;
+  const u=clamp((p-.38)/.62);
+  s.so.setAttribute('transform',`translate(640 ${500-u*290})`);
+  s.so.style.opacity=clamp((p-.36)*7)*f;s.di.style.fill=css(sc(mix(b,W,.45+.5*u),f));
+  s.col.style.display=S.vue==='paysage'?'':'none';
+  [.62,.4,.2].forEach((k,i)=>s.h[i].style.fill=css(mix(sc(a,.5*p*f),mix(haut,bas,.25),k*p)));
+}
+const mini=scene($('mini')),grand=scene($('grand'));
+
+/* ---------- sons, tous fabriqués par la page ---------- */
+const SONS={oiseaux:'Oiseaux',ruisseau:'Ruisseau',vagues:'Vagues',pluie:'Pluie douce',nappe:'Musique calme',boite:'Boîte à musique',perso:'Ma musique'};
+let A=null,persoBuf=null,persoSrc=null,ecoute={},suite={};
+function audio(){
+  try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+  if(!A){
+    const C=window.AudioContext||window.webkitAudioContext;if(!C)return;
+    const x=new C();A={x,g:{}};
+    const lim=x.createDynamicsCompressor();lim.connect(x.destination);
+    A.out=x.createGain();A.out.gain.value=.8;A.out.connect(lim);
+    for(const k of[...Object.keys(SONS),'cloche']){const g=x.createGain();g.gain.value=0;g.connect(A.out);A.g[k]=g}
+    A.g.cloche.gain.value=1;
+    const b=x.createBuffer(1,x.sampleRate*6,x.sampleRate),d=b.getChannelData(0);let l=0;
+    for(let i=0;i<d.length;i++){const w=Math.random()*2-1;l=(l+.04*w)/1.04;d[i]=w*.25+l*3}
+    const fade=x.sampleRate>>1;for(let i=0;i<fade;i++){const t=i/fade;d[i]=d[i]*t+d[d.length-fade+i]*(1-t)}
+    const bruit=(type,f,q,vol,vers)=>{const s=x.createBufferSource();s.buffer=b;s.loop=true;s.loopEnd=5.5;const fl=x.createBiquadFilter();fl.type=type;fl.frequency.value=f;fl.Q.value=q;const g=x.createGain();g.gain.value=vol;s.connect(fl).connect(g).connect(vers);s.start(0,Math.random()*4);return{fl,g}};
+    const lfo=(f,amp,param)=>{const o=x.createOscillator(),g=x.createGain();o.frequency.value=f;g.gain.value=amp;o.connect(g).connect(param);o.start()};
+    const r=bruit('bandpass',900,.8,.8,A.g.ruisseau);lfo(.7,220,r.fl.frequency);lfo(.23,300,r.fl.frequency);
+    const v=bruit('lowpass',520,.3,.42,A.g.vagues);lfo(.09,.34,v.g.gain);lfo(.09,260,v.fl.frequency);
+    bruit('highpass',2200,.2,.5,A.g.pluie);bruit('lowpass',300,.2,.25,A.g.pluie);
+    bruit('lowpass',60,.1,.0004,A.out);/* souffle inaudible : garde le son éveillé toute la nuit */
+  }
+  if(A.x.state!=='running')A.x.resume().catch(()=>{});
+}
+function note(k,f,t,dur,vol,type='sine',f2){
+  const x=A.x,o=x.createOscillator(),g=x.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+dur);
+  const at=Math.min(.02,dur/3);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+at);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+  o.connect(g).connect(A.g[k]);o.start(t);o.stop(t+dur+.05);
+}
+const R=(a,b)=>a+Math.random()*(b-a),PENTA=[523.25,587.33,659.25,783.99,880,1046.5];
+const ACC=[[130.8,196,261.6,329.6],[110,164.8,261.6,329.6],[87.3,174.6,220,349.2],[98,196,246.9,293.7]];let acc=0;
+const JOUE={
+  oiseaux(t){const f=R(2100,4200),n=1+Math.floor(R(1,6)),type=Math.random();for(let i=0;i<n;i++)note('oiseaux',f*(1+(i%2)*.12),t+i*R(.11,.16),R(.06,.12),R(.08,.26),'sine',f*(type<.5?1.35:.72));return R(.5,2.4)},
+  nappe(t){const x=A.x;for(const f of ACC[acc++%4])for(const de of[-3,3]){const o=x.createOscillator(),g=x.createGain();o.type='triangle';o.frequency.value=f;o.detune.value=de;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.075,t+3);g.gain.linearRampToValueAtTime(0,t+10);o.connect(g).connect(A.g.nappe);o.start(t);o.stop(t+10.1)}return 7},
+  boite(t){const f=PENTA[Math.floor(R(0,6))];note('boite',f,t,2.6,.22);note('boite',f*3,t,.7,.04);if(Math.random()<.3)note('boite',f/2,t,3,.14);return[.45,.9,.9,1.35][Math.floor(R(0,4))]}
+};
+function cloche(v){const t=A.x.currentTime+.05;[523.25,659.25,783.99].forEach((f,i)=>{note('cloche',f,t+i*.45,2.8,.32*v);note('cloche',f*2.76,t+i*.45,1,.05*v)})}
+function reglerSons(niv){/* niv : force 0..1 des sons choisis */
+  if(!A||A.x.state!=='running')return;
+  const t=A.x.currentTime,now=Date.now();
+  for(const k in SONS){
+    const vol=S.sons[k]??0,on=Math.max(vol*niv*niv,ecoute[k]>now?vol:0);
+    A.g[k].gain.setTargetAtTime(on,t,.5);
+    if(on>.002&&JOUE[k]){if(!(suite[k]>t-.5))suite[k]=t+.1;while(suite[k]<t+.6)suite[k]+=JOUE[k](suite[k])}
+  }
+  const veut=(S.sons.perso??0)>0&&(niv>0||ecoute.perso>now);
+  if(veut&&persoBuf&&!persoSrc){persoSrc=A.x.createBufferSource();persoSrc.buffer=persoBuf;persoSrc.loop=true;persoSrc.connect(A.g.perso);persoSrc.start()}
+  if(!veut&&persoSrc){const s=persoSrc;persoSrc=null;try{s.stop(t+2)}catch(e){}}
+}
+
+/* musique personnelle, gardée dans le navigateur */
+let persoData=null;
+const base=()=>new Promise((ok,ko)=>{const r=indexedDB.open('mon-aube',1);r.onupgradeneeded=()=>r.result.createObjectStore('f');r.onsuccess=()=>ok(r.result);r.onerror=()=>ko(r.error)});
+const ranger=async v=>{const d=await base();return new Promise((ok,ko)=>{const t=d.transaction('f','readwrite');t.objectStore('f').put(v,'m');t.oncomplete=ok;t.onerror=()=>ko(t.error)})};
+const lire=async()=>{const d=await base();return new Promise((ok,ko)=>{const r=d.transaction('f').objectStore('f').get('m');r.onsuccess=()=>ok(r.result);r.onerror=()=>ko(r.error)})};
+async function decoder(){if(persoData&&!persoBuf&&A){persoBuf=await A.x.decodeAudioData(persoData.b.slice(0))}}
+const nomPerso=()=>{$('fichierTxt').textContent=persoData?'Changer ma musique':'Ajouter ma musique';if(persoData)$('fichierNote').textContent='Fichier choisi : '+persoData.n;dessinerSons()};
+$('fichier').onchange=async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  if(f.size>15e6){$('fichierNote').textContent='Ce fichier dépasse 15 Mo. Choisis-en un plus léger.';return}
+  audio();const avant=persoData;
+  try{persoData={n:f.name,b:await f.arrayBuffer()};persoBuf=null;if(persoSrc){persoSrc.stop();persoSrc=null}await decoder()}
+  catch(err){persoData=avant;persoBuf=null;$('fichierNote').textContent="Je n'arrive pas à lire ce fichier. Essaie un MP3.";decoder().catch(()=>{});return}
+  S.sons.perso=.7;save();ecoute.perso=Date.now()+6000;nomPerso();
+  try{await ranger(persoData)}catch(err){$('fichierNote').textContent="Musique prête, mais elle ne sera pas gardée si tu fermes la page."}
+};
+
+/* ---------- réglages ---------- */
+const choix=(id,items,k)=>{const dr=()=>{$(id).innerHTML=items.map(([v,t])=>`<button data-v="${v}" aria-pressed="${String(S[k])===String(v)}">${t}</button>`).join('')};
+  $(id).onclick=e=>{const b=e.target.closest('button');if(!b)return;S[k]=items.find(i=>String(i[0])===b.dataset.v)[0];save();dr();maj();$(id).querySelector('[aria-pressed=true]').focus()};dr()};
+choix('durees',[10,20,30,45,60].map(n=>[n,n+' min']),'duree');
+choix('vues',[['paysage','Paysage'],['lumiere','Lumière seule']],'vue');
+choix('debuts',[[0,'Avec la lumière'],[.5,'À mi-chemin'],[1,'Au réveil']],'debut');
+function dessinerCiels(){
+  $('ciels').innerHTML=Object.entries(CIELS).map(([k,v])=>`<button class="ciel" data-v="${k}" aria-pressed="${S.ciel===k}"><i style="background:${k==='perso'?S.perso:`linear-gradient(${v[1]},${v[2]} 60%,${v[3]})`}"></i>${v[0]}</button>`).join('')+(S.ciel==='perso'?`<input type="color" id="couleur" aria-label="Choisir ma couleur" value="${S.perso}">`:'');
+  if($('couleur'))$('couleur').oninput=e=>{S.perso=e.target.value;$('ciels').querySelector('[data-v=perso] i').style.background=S.perso;save();maj()};
+}
+$('ciels').onclick=e=>{const b=e.target.closest('button');if(b){S.ciel=b.dataset.v;save();dessinerCiels();maj()}};
+function dessinerSons(){
+  $('sons').innerHTML=Object.entries(SONS).filter(([k])=>k!=='perso'||persoData).map(([k,n])=>{const v=S.sons[k]??0;return`<div class="son"><button data-k="${k}" aria-pressed="${v>0}">${n}</button><input type="range" id="v-${k}" data-k="${k}" aria-label="Volume ${n}" min="5" max="100" value="${Math.round((v||.6)*100)}" ${v?'':'disabled'}></div>`}).join('');
+}
+$('sons').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k;audio();decoder().catch(()=>{});
+  if(S.sons[k]){delete S.sons[k];ecoute[k]=0}else{S.sons[k]=$('v-'+k).value/100;ecoute[k]=Date.now()+6000}
+  b.setAttribute('aria-pressed',!!S.sons[k]);$('v-'+k).disabled=!S.sons[k];save()};
+$('sons').oninput=e=>{const k=e.target.dataset.k;if(!k)return;audio();S.sons[k]=e.target.value/100;ecoute[k]=Date.now()+4000;save()};
+for(const k of['carillon','horloge']){$(k).setAttribute('aria-pressed',S[k]);$(k).onclick=()=>{S[k]=!S[k];$(k).setAttribute('aria-pressed',S[k]);save();if(k==='carillon'&&S[k]){audio();setTimeout(()=>A&&A.x.state==='running'&&cloche(.6),150)}}}
+$('force').value=S.force;$('force').oninput=e=>{S.force=+e.target.value;save();maj()};
+$('heure').value=S.heure;$('heure').onchange=e=>{if(e.target.value)S.heure=e.target.value;else e.target.value=S.heure;save();maj()};
+const decal=n=>{const[h,m]=S.heure.split(':').map(Number),t=(h*60+m+n+1440)%1440;S.heure=String(t/60|0).padStart(2,'0')+':'+String(t%60).padStart(2,'0');$('heure').value=S.heure;save();maj()};
+$('moins').onclick=()=>decal(-15);$('plus').onclick=()=>decal(15);
+const prochain=()=>{const[h,m]=S.heure.split(':').map(Number),d=new Date();d.setHours(h,m,0,0);if(d<=new Date())d.setDate(d.getDate()+1);return d};
+function maj(){
+  const c=prochain(),min=Math.round((c-Date.now())/6e4);
+  $('resume').textContent=`Première lueur à ${hm(new Date(c-S.duree*6e4))} · réveil dans ${min/60|0} h ${String(min%60).padStart(2,'0')}`;
+  $('forceTxt').textContent=S.force+' %';
+  const p=$('glisse').value/100;peindre(mini,p);
+  $('glisseTxt').textContent=hm(new Date(c-(1-p)*S.duree*6e4));
+}
+$('glisse').oninput=maj;
+
+/* ---------- la nuit ---------- */
+let N1=null,verrou=null,uiFin=0,confirme=0,derCloche=0;
+const VEILLE="Réglages > Luminosité et affichage > Verrouillage auto > Jamais";
+async function garder(){
+  if(!N1||verrou||document.hidden)return;
+  if(!('wakeLock'in navigator)){N1.verrouKO=true;return}
+  try{const v=await navigator.wakeLock.request('screen');if(!N1){v.release();return}verrou=v;N1.verrouKO=false;v.addEventListener('release',()=>{verrou=null})}catch(e){if(N1)N1.verrouKO=true}
+}
+document.addEventListener('visibilitychange',garder);
+function coucher(essai,reprise){
+  const now=Date.now(),cible=reprise?reprise.cible:essai?now+30000:+prochain();
+  N1={cible,debut:reprise?reprise.debut:essai?now:cible-S.duree*6e4,essai,snooze:reprise?.snooze||0,verrouKO:false};
+  if(!essai){S.arme={cible,debut:N1.debut,snooze:N1.snooze};save()}
+  ecoute={};derCloche=0;confirme=0;$('nuit').hidden=false;document.body.style.overflow='hidden';
+  uiFin=now+(essai?3500:14000);garder();
+  if(!reprise){audio();decoder().catch(()=>{});const f=$('nuit').requestFullscreen||$('nuit').webkitRequestFullscreen;try{const r=f&&f.call($('nuit'));if(r&&r.catch)r.catch(()=>{})}catch(e){}}
+  battre();
+}
+function lever(){
+  N1=null;S.arme=null;save();if(verrou){verrou.release().catch(()=>{});verrou=null}
+  reglerSons(0);$('nuit').hidden=true;document.body.style.overflow='';
+  if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});maj();
+}
+$('dodo').onclick=()=>coucher(false);$('essai').onclick=()=>coucher(true);
+$('nuit').addEventListener('click',e=>{audio();decoder().catch(()=>{});garder();if(!e.target.closest('button')){uiFin=Date.now()+8000;battre()}});
+$('stop').onclick=()=>{const now=Date.now();if(N1.essai||now>=N1.cible||confirme>now)return lever();confirme=now+5000;uiFin=now+5000;battre()};
+$('snooze').onclick=()=>{N1.snooze=Date.now()+(N1.essai?8000:9*6e4);if(!N1.essai){S.arme.snooze=N1.snooze;save()}uiFin=Date.now()+3000;battre()};
+let dernP=-1;
+function battre(){
+  if(!N1){reglerSons(0);return}
+  const now=Date.now(),{cible,debut,essai}=N1;
+  let p=clamp((now-debut)/(cible-debut));const dodo=N1.snooze>now,reveil=now>=cible&&!dodo;
+  const s0=S.debut,apres=(now-cible)/(essai?5000:120000);
+  let niv=s0<1?clamp((p-s0)/(1-s0)):clamp(apres);
+  if(dodo){p=.45;niv=0}
+  if(reveil&&now-Math.max(cible,N1.snooze)>90*6e4)niv=0;/* personne à la maison : silence après 1 h 30 */
+  const cle=p+S.ciel+S.force;if(cle!==dernP){peindre(grand,p);dernP=cle}
+  reglerSons(niv);
+  if(reveil&&S.carillon&&A&&A.x.state==='running'&&now-derCloche>5000&&now-Math.max(cible,N1.snooze)<90*6e4){derCloche=now;cloche(clamp(.25+(now-Math.max(cible,N1.snooze))/(essai?12000:180000)))}
+  const vis=uiFin>now||reveil;$('ui').classList.toggle('on',vis);
+  const h=$('hNuit'),d=new Date();h.textContent=hm(essai?new Date(+prochain()-(1-clamp((now-debut)/(cible-debut)))*S.duree*6e4):d);
+  h.style.color=p>.72&&S.force>55?'#40273a':'#ffd9c9';h.style.opacity=vis?1:p>.3?.8:S.horloge?.16:0;
+  $('snooze').hidden=!reveil;
+  $('stop').textContent=reveil?(essai?"Fin de l'essai":'Je suis réveillée'):essai?"Arrêter l'essai":confirme>now?"Appuie encore pour annuler":dodo?'Je me lève':'Annuler le réveil';
+  const muet=!A||A.x.state!=='running';
+  $('etat').textContent=muet&&!essai?"Touche l'écran une fois pour réactiver le son."
+    :reveil?(essai?'Voilà ton aube !':'Bonjour ! Le soleil est levé.')
+    :dodo?'Encore un peu… je reviens à '+hm(new Date(N1.snooze))+'.'
+    :essai?'Une aube complète en 30 secondes.'
+    :N1.verrouKO?"L'écran risque de s'éteindre tout seul. Règle : "+VEILLE+'.'
+    :`Réveil à ${hm(new Date(cible))}, première lueur à ${hm(new Date(debut))}. Luminosité à fond ? Tablette branchée ? Ne la verrouille pas. Bonne nuit !`;
+  if(!verrou)garder();
+}
+setInterval(battre,250);setInterval(()=>{if(!N1)maj()},20000);
+dessinerCiels();dessinerSons();maj();
+lire().then(v=>{if(v&&!persoData){persoData=v;nomPerso()}}).catch(()=>{});
+if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+if(S.arme){if(Date.now()-S.arme.cible<2*36e5)coucher(false,S.arme);else{S.arme=null;save()}}
+window.__aube={etat:()=>({N1,A,verrou})};
+}
+</script>
+</body>
+</html>
