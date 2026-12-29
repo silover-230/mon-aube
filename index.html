@@ -107,7 +107,7 @@ section h3{font:700 18px Quicksand,Nunito,sans-serif;margin:22px 0 10px}
     <input type="range" id="force" min="30" max="100" step="5">
     <h3>À l'écran</h3>
     <div class="row" id="vues"></div>
-    <div class="row" style="margin-top:10px"><button id="horloge">Heure visible la nuit</button></div>
+    <div class="row" style="margin-top:10px"><button id="heureNuit">Garder l'heure toute la nuit</button></div>
   </section>
   <section id="son">
     <h2>Les sons</h2><svg class="et " aria-hidden="true" width="42" height="42" style="right:28px;top:18px"><use href="#e4"/></svg><svg class="et s" aria-hidden="true" width="20" height="20" style="right:78px;top:40px;transform:rotate(-12deg)"><use href="#e5"/></svg>
@@ -123,7 +123,8 @@ section h3{font:700 18px Quicksand,Nunito,sans-serif;margin:22px 0 10px}
     <h2>Avant de dormir</h2><svg class="et " aria-hidden="true" width="38" height="38" style="right:30px;top:16px;transform:rotate(-10deg)"><use href="#e5"/></svg><svg class="et s" aria-hidden="true" width="22" height="22" style="right:78px;top:20px"><use href="#e4"/></svg><svg class="et " aria-hidden="true" width="15" height="15" style="right:112px;top:38px"><use href="#e5"/></svg>
     <ul>
       <li><b>Branche la tablette</b>Pose-la debout, à l'air libre, jamais sous la couette ou l'oreiller : elle chauffe.</li>
-      <li><b>Luminosité et volume</b>Mets la luminosité à fond et règle le volume. Un site ne peut pas le faire à ta place.</li>
+      <li><b>Baisse la luminosité</b>Tout en bas, depuis le centre de contrôle : même noir, l'écran éclaire un peu. Un site ne peut pas le faire à ta place. Règle aussi le volume.</li>
+      <li><b>Remonte-la toute seule le matin</b>Une fois pour toutes, dans Raccourcis > Automatisation : « Heure de la journée » à <span id="hLueur"></span>, puis « Définir la luminosité » à 100 %, sans demander avant.</li>
       <li><b>Appuie sur « Bonne nuit »</b>L'écran devient noir. Ne verrouille pas la tablette et reste sur cette page.</li>
       <li><b>Garde un réveil de secours</b>Mets une alarme normale quelques minutes après, au moins les premiers jours.</li>
     </ul>
@@ -136,6 +137,7 @@ section h3{font:700 18px Quicksand,Nunito,sans-serif;margin:22px 0 10px}
 #nuit .c{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:18px;padding:24px;pointer-events:none}
 #hNuit{font-size:clamp(70px,16vw,170px);font-weight:600;line-height:1;transition:opacity 1.5s}
 #ui{display:flex;flex-direction:column;align-items:center;gap:16px;opacity:0;visibility:hidden;transition:opacity .4s}
+#ui.noir{filter:brightness(.45)}
 #ui.on{opacity:1;visibility:visible;pointer-events:auto}
 #ui p{margin:0;max-width:34em;background:#40273ae6;box-shadow:inset 0 1px 1px #ffffff59;color:var(--ink);border-radius:26px;padding:14px 22px}
 #ui .row{justify-content:center}
@@ -154,7 +156,7 @@ section h3{font:700 18px Quicksand,Nunito,sans-serif;margin:22px 0 10px}
 const $=i=>document.getElementById(i),KEY='mon-aube-1';
 const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
 const hm=d=>String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
-const DEF={heure:'07:00',duree:30,ciel:'aube',perso:'#ff6f91',force:100,vue:'paysage',sons:{oiseaux:.7},debut:.5,carillon:true,horloge:true,arme:null};
+const DEF={heure:'07:00',duree:30,ciel:'aube',perso:'#ff6f91',force:100,vue:'paysage',sons:{oiseaux:.7},debut:.5,carillon:true,heureNuit:false,arme:null};
 let S={...DEF};
 try{S={...DEF,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch(e){}
 if(!S.v2){S.v2=1;S.ciel='aube'}
@@ -281,7 +283,7 @@ $('sons').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.
   if(S.sons[k]){delete S.sons[k];ecoute[k]=0}else{S.sons[k]=$('v-'+k).value/100;ecoute[k]=Date.now()+6000}
   b.setAttribute('aria-pressed',!!S.sons[k]);$('v-'+k).disabled=!S.sons[k];save()};
 $('sons').oninput=e=>{const k=e.target.dataset.k;if(!k)return;audio();S.sons[k]=e.target.value/100;ecoute[k]=Date.now()+4000;save()};
-for(const k of['carillon','horloge']){$(k).setAttribute('aria-pressed',S[k]);$(k).onclick=()=>{S[k]=!S[k];$(k).setAttribute('aria-pressed',S[k]);save();if(k==='carillon'&&S[k]){audio();setTimeout(()=>A&&A.x.state==='running'&&cloche(.6),150)}}}
+for(const k of['carillon','heureNuit']){$(k).setAttribute('aria-pressed',S[k]);$(k).onclick=()=>{S[k]=!S[k];$(k).setAttribute('aria-pressed',S[k]);save();if(k==='carillon'&&S[k]){audio();setTimeout(()=>A&&A.x.state==='running'&&cloche(.6),150)}}}
 $('force').value=S.force;$('force').oninput=e=>{S.force=+e.target.value;save();maj()};
 $('heure').value=S.heure;$('heure').onchange=e=>{if(e.target.value)S.heure=e.target.value;else e.target.value=S.heure;save();maj()};
 const decal=n=>{const[h,m]=S.heure.split(':').map(Number),t=(h*60+m+n+1440)%1440;S.heure=String(t/60|0).padStart(2,'0')+':'+String(t%60).padStart(2,'0');$('heure').value=S.heure;save();maj()};
@@ -290,6 +292,7 @@ const prochain=()=>{const[h,m]=S.heure.split(':').map(Number),d=new Date();d.set
 function maj(){
   const c=prochain(),min=Math.round((c-Date.now())/6e4);
   $('resume').textContent=`Première lueur à ${hm(new Date(c-S.duree*6e4))} · réveil dans ${min/60|0} h ${String(min%60).padStart(2,'0')}`;
+  $('hLueur').textContent=hm(new Date(c-S.duree*6e4));
   $('forceTxt').textContent=S.force+' %';
   const p=$('glisse').value/100;peindre(mini,p);
   $('glisseTxt').textContent=hm(new Date(c-(1-p)*S.duree*6e4));
@@ -313,7 +316,7 @@ function coucher(essai,reprise){
   N1={cible,debut:reprise?reprise.debut:essai?now:cible-S.duree*6e4,essai,snooze:reprise?.snooze||0,verrouKO:false};
   if(!essai){S.arme={cible,debut:N1.debut,snooze:N1.snooze};save()}
   ecoute={};derCloche=0;confirme=0;$('nuit').hidden=false;document.body.style.overflow='hidden';
-  uiFin=now+(essai?3500:14000);garder();dire('nuit');
+  uiFin=now+(essai?3500:12000);garder();dire('nuit');
   if(!reprise){audio();decoder().catch(()=>{});const f=$('nuit').requestFullscreen||$('nuit').webkitRequestFullscreen;try{const r=f&&f.call($('nuit'));if(r&&r.catch)r.catch(()=>{})}catch(e){}}
   battre();
 }
@@ -323,7 +326,7 @@ function lever(){
   if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});maj();dire(matin?'matin':'jour');
 }
 $('dodo').onclick=()=>coucher(false);$('essai').onclick=()=>coucher(true);
-$('nuit').addEventListener('click',e=>{audio();decoder().catch(()=>{});garder();if(!e.target.closest('button')){uiFin=Date.now()+8000;battre()}});
+$('nuit').addEventListener('click',e=>{audio();decoder().catch(()=>{});garder();if(!e.target.closest('button')){uiFin=Date.now()+5000;battre()}});
 $('stop').onclick=()=>{const now=Date.now();if(N1.essai||now>=N1.cible||confirme>now)return lever();confirme=now+5000;uiFin=now+5000;battre()};
 $('snooze').onclick=()=>{N1.snooze=Date.now()+(N1.essai?8000:9*6e4);if(!N1.essai){S.arme.snooze=N1.snooze;save()}uiFin=Date.now()+3000;battre()};
 let dernP=-1;
@@ -338,9 +341,9 @@ function battre(){
   const cle=p+S.ciel+S.force;if(cle!==dernP){peindre(grand,p);dernP=cle}
   reglerSons(niv);
   if(reveil&&S.carillon&&A&&A.x.state==='running'&&now-derCloche>5000&&now-Math.max(cible,N1.snooze)<90*6e4){derCloche=now;cloche(clamp(.25+(now-Math.max(cible,N1.snooze))/(essai?12000:180000)))}
-  const vis=uiFin>now||reveil;$('ui').classList.toggle('on',vis);
+  const vis=uiFin>now||reveil;$('ui').classList.toggle('on',vis);const noir=!essai&&p<=.02;$('ui').classList.toggle('noir',noir);
   const h=$('hNuit'),d=new Date();h.textContent=hm(essai?new Date(+prochain()-(1-clamp((now-debut)/(cible-debut)))*S.duree*6e4):d);
-  h.style.color=p>.72&&S.force>55?'#40273a':'#ffd9c9';h.style.opacity=vis?1:p>.3?.8:S.horloge?.16:0;
+  h.style.color=p>.72&&S.force>55?'#40273a':'#ffd9c9';h.style.opacity=vis?(noir?.4:1):p>.3?.8:S.heureNuit?.07:0;
   $('snooze').hidden=!reveil;
   $('stop').textContent=reveil?(essai?"Fin de l'essai":'Je suis réveillée'):essai?"Arrêter l'essai":confirme>now?"Appuie encore pour annuler":dodo?'Je me lève':'Annuler le réveil';
   const muet=!A||A.x.state!=='running';
@@ -349,7 +352,7 @@ function battre(){
     :dodo?'Encore un peu… je reviens à '+hm(new Date(N1.snooze))+'.'
     :essai?'Une aube complète en 30 secondes.'
     :N1.verrouKO?"L'écran risque de s'éteindre tout seul. Règle : "+VEILLE+'.'
-    :`Réveil à ${hm(new Date(cible))}, première lueur à ${hm(new Date(debut))}. Luminosité à fond ? Tablette branchée ? Ne la verrouille pas. Bonne nuit !`;
+    :`Réveil à ${hm(new Date(cible))}, première lueur à ${hm(new Date(debut))}. Baisse la luminosité tout en bas. Tablette branchée ? Ne la verrouille pas. Bonne nuit !`;
   if(!verrou)garder();
 }
 setInterval(battre,250);setInterval(()=>{if(!N1)maj()},20000);
